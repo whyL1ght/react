@@ -8,6 +8,21 @@ export const TYPE_COLORS = {
   "Gas giant": "#ffb454",
 };
 
+// colors of the flight planner: how big is the chance of success
+export const CHANCE_COLORS = {
+  high: "#3ecf8e",
+  mid: "#ffd34e",
+  low: "#ff6b6b",
+  far: "#6b7280", // the ship cannot fly there
+};
+
+export function chanceLevel(flight) {
+  if (!flight || !flight.canFly) return "far";
+  if (flight.chance >= 0.7) return "high";
+  if (flight.chance >= 0.4) return "mid";
+  return "low";
+}
+
 const SIZE = 1000; // the SVG is 1000 x 1000 units, Earth is in the center
 const CENTER = SIZE / 2;
 const MAP_RADIUS = 440; // radius of the outer ring in units
@@ -30,7 +45,8 @@ function zoomAt(view, factor, px, py) {
 }
 
 // Interactive map drawn with SVG: zoom with the wheel or buttons, move by dragging
-export default function StarMapCanvas({ points, selectedId, favoriteIds, onSelect }) {
+// rangeLy and flights are used only by the planner: the range circle and the result of evaluateFlight for every planet
+export default function StarMapCanvas({ points, selectedId, favoriteIds, onSelect, rangeLy = null, flights = null }) {
   const { t } = useI18n();
   const svgRef = useRef(null);
   const dragRef = useRef(null);
@@ -107,6 +123,10 @@ export default function StarMapCanvas({ points, selectedId, favoriteIds, onSelec
             );
           })}
 
+          {rangeLy !== null && (
+            <circle r={(rangeLy / MAX_DISTANCE) * MAP_RADIUS} className="map-range" vectorEffect="non-scaling-stroke" />
+          )}
+
           <circle r={7 * unit} fill="#4aa3ff" stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           <text y={22 * unit} textAnchor="middle" className="map-earth-label" fontSize={13 * unit}>
             {t("map.earth")}
@@ -117,6 +137,7 @@ export default function StarMapCanvas({ points, selectedId, favoriteIds, onSelec
             const size = (3 + (Math.min(p.radiusEarth, 14) / 14) * 5) * unit;
             const selected = p.id === selectedId;
             const favorite = favoriteIds.includes(p.id);
+            const level = flights ? chanceLevel(flights.get(p.id)) : null;
 
             return (
               <g
@@ -146,7 +167,7 @@ export default function StarMapCanvas({ points, selectedId, favoriteIds, onSelec
                 {favorite && (
                   <circle r={size + 5.5 * unit} fill="none" stroke="#ffd34e" strokeWidth="2" vectorEffect="non-scaling-stroke" />
                 )}
-                <circle r={size} fill={TYPE_COLORS[p.type]} />
+                <circle r={size} fill={level ? CHANCE_COLORS[level] : TYPE_COLORS[p.type]} opacity={level === "far" ? 0.45 : 1} />
                 {selected && (
                   <>
                     <circle r={size + 9 * unit} fill="none" stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />

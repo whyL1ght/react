@@ -17,6 +17,32 @@ export function calculateChance(ship, planet) {
   return Math.min(0.95, Math.max(0.05, chance));
 }
 
+/**
+ * What happens if this ship flies to this planet (used by the flight planner on the star map).
+ * Pure function, uses the same formulas as the real launch, so the planner never lies.
+ * Returns { fuel, chance (0..1), years, canFly, reason }, reason: "" | "damaged" | "noFuel"
+ */
+export function evaluateFlight(ship, planet) {
+  const fuel = calculateFuel(planet);
+  let reason = "";
+  if (ship.status !== "ready") reason = "damaged";
+  else if (ship.fuel < fuel) reason = "noFuel";
+
+  return {
+    fuel,
+    chance: calculateChance(ship, planet),
+    years: Math.round((planet.distanceLy / ship.speed) * 10) / 10,
+    canFly: reason === "",
+    reason,
+  };
+}
+
+// The longest distance (light years) the ship can fly with its fuel.
+// From the fuel formula: fuel = 10 + distance / 10, so distance = (fuel - 10) * 10
+export function maxRange(ship) {
+  return ship.status === "ready" ? Math.max(0, (ship.fuel - 10) * 10) : 0;
+}
+
 // possible events for every stage; some of them depend on real ship and planet data
 function buildEventKeys(ship, planet, crew) {
   const keys = {

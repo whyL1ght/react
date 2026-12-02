@@ -34,6 +34,17 @@ choose a ship and a crew, launch the mission and see if it succeeds.
   (planets have no real coordinates). SVG map with zoom (wheel and buttons) and drag to move, filters by type, habitable
   and favorites, habitable planets and favorites have colored rings. A click on a planet opens a panel with details,
   favorite, compare and "plan expedition" buttons. Points can be selected with the keyboard.
+- **Animated space background** (`components/SpaceBackground.jsx`): three layers of twinkling stars that slowly move up
+  and three floating planets. It is made only with CSS (`transform` and `opacity` animations), it does not take clicks,
+  screen readers skip it, the planets are softer in the light theme, and the animation is switched off for people who
+  turned on "reduce motion" in the system (`prefers-reduced-motion`).
+- **Flight planner on the star map** (`evaluateFlight` and `maxRange` in `services/simulationService.js`, used by
+  `pages/StarMap.jsx` and `components/StarMapCanvas.jsx`): a logged-in user chooses one of their ships and the map shows
+  a dashed circle with the range of the ship. The planets are colored by the chance of success (70%+, 40-69%,
+  below 40%) and planets that the ship cannot reach (too far, not enough fuel or a damaged ship) are gray. The range comes
+  from the fuel formula `fuel = 10 + distance / 10`, so it is `(fuel - 10) * 10` light years. A click on a planet shows
+  the chance, the fuel and the travel time, and the button opens the expedition form with the planet and the ship already
+  selected. The planner uses the same functions as the real launch, so its answer always matches the launch.
 - **Two languages and two themes** (`i18n/translations.js`, `context/I18nContext.jsx`, `context/ThemeContext.jsx`):
   English and Russian, light and dark theme. The language is detected from the browser, the choice is saved in the browser
   (`services/preferencesService.js`) and also works for guests. Texts are taken with `t("key", { params })`.

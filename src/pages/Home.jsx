@@ -19,7 +19,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="grid">
+      <section className="grid grid-features">
         {["f1", "f2", "f3", "f4"].map((id) => (
           <div key={id} className="card">
             <h3>{t(`home.${id}.title`)}</h3>

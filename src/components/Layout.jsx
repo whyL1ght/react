@@ -5,12 +5,14 @@ import Header from "./Header";
 import OfflineBanner from "./OfflineBanner";
 import Loader from "./Loader";
 import CompareBar from "./CompareBar";
+import SpaceBackground from "./SpaceBackground";
 
 export default function Layout() {
   const { t } = useI18n();
 
   return (
     <div className="app">
+      <SpaceBackground />
       <OfflineBanner />
       <Header />
       <main className="main">

@@ -19,6 +19,7 @@ export default function Expeditions() {
   const [searchParams, setSearchParams] = useSearchParams();
   const status = searchParams.get("status") || "";
   const presetPlanetId = searchParams.get("planetId") || "";
+  const presetShipId = searchParams.get("shipId") || ""; // comes from the flight planner
 
   const {
     expeditions,
@@ -35,7 +36,7 @@ export default function Expeditions() {
 
   // formState: null (form is closed) or an object (empty = new expedition)
   const [formState, setFormState] = useState(
-    presetPlanetId ? { planetId: presetPlanetId } : null,
+    presetPlanetId ? { planetId: presetPlanetId, shipId: presetShipId } : null,
   );
   const [feedback, setFeedback] = useState(null);
   const [busyId, setBusyId] = useState(null);
@@ -63,6 +64,7 @@ export default function Expeditions() {
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.delete("planetId");
+        next.delete("shipId");
         return next;
       });
     }
