@@ -2,7 +2,7 @@
 
 **Physics that plays music.** An interactive React sandbox where you draw platforms, drop balls, and every collision becomes a note.
 
-🔗 **Live demo:** _<add deployed link here>_
+🔗 **Live demo:** https://ai-bonus-khaki.vercel.app/
 
 ## Idea
 
