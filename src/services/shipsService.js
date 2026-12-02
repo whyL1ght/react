@@ -13,6 +13,7 @@ import {
 import { db } from "./firebase";
 import { validateShip } from "../utils/validation";
 import { AppError, toAppError } from "../utils/errors";
+import { getCached, invalidatePrefix } from "./cache";
 
 const shipsCol = (userId) => collection(db, "users", userId, "ships");
 export const shipRef = (userId, shipId) =>
@@ -33,7 +34,11 @@ function checkShipData(data) {
   if (firstError) throw toAppError(firstError);
 }
 
-export async function getShips(userId) {
+export function getShips(userId) {
+  return getCached(`ships:${userId}`, () => fetchShips(userId));
+}
+
+async function fetchShips(userId) {
   const snap = await getDocs(shipsCol(userId));
   return snap.docs.map((d) => d.data()).sort((a, b) => a.id - b.id);
 }
@@ -55,6 +60,7 @@ export async function createShip(userId, data) {
     status: "ready",
   };
   await setDoc(shipRef(userId, ship.id), ship);
+  invalidatePrefix(`ships:${userId}`);
   return ship;
 }
 
@@ -83,6 +89,9 @@ export async function updateShip(userId, shipId, data) {
   batch.update(shipRef(userId, shipId), changes);
   planned.docs.forEach((d) => batch.update(d.ref, { shipName: changes.name }));
   await batch.commit();
+  // the name of the ship is also saved inside planned expeditions
+  invalidatePrefix(`ships:${userId}`);
+  invalidatePrefix(`expeditions:${userId}`);
 
   return { ...ship, ...changes };
 }
@@ -100,6 +109,7 @@ export async function deleteShip(userId, shipId) {
   }
 
   await deleteDoc(shipRef(userId, shipId));
+  invalidatePrefix(`ships:${userId}`);
   return true;
 }
 
@@ -107,5 +117,6 @@ export async function serviceShip(userId, shipId) {
   const ship = await getShip(userId, shipId);
   if (!ship) throw new AppError("error.shipNotFound");
   await updateDoc(shipRef(userId, shipId), { fuel: 100, status: "ready" });
+  invalidatePrefix(`ships:${userId}`);
   return { ...ship, fuel: 100, status: "ready" };
 }

@@ -86,8 +86,15 @@ public/         manifest, service worker, offline page, icons
 
 The API is in `src/services/`. Every function returns a Promise.
 
-- **Planets** (read-only catalog) are generated once (seeded) in `planetsService.js`, the functions wait 250–600 ms
-  to simulate a network and support search, filters, sorting and pagination.
+- **Planets** (read-only catalog, 120 records) are in the public file `public/api/planets.json`. The fake API
+  (`src/api/fakeApi.js`) loads it with a real `fetch("/api/planets.json")`, and then every function works like an endpoint:
+  it returns a Promise, waits 250–650 ms and can fail with a random error (3%, see `src/api/settings.js`).
+  The list endpoint gets its parameters as a query string (search, 6 filters, sorting, `page`, `pageSize`) and does the
+  searching, filtering, sorting and pagination itself, so the components never filter data.
+- **Cache** (`src/services/cache.js`): API answers are cached for 1 minute. The promise is cached, so two parallel requests
+  with the same key send one request. A failed request is not kept. Params are sorted before they make the cache key,
+  so the same search always hits the same cache entry. User data (expeditions, ships) is cached too, and **every
+  create, update, delete and launch invalidates** the cached lists (`invalidatePrefix`).
 - **User data** is stored in **Firestore**: `users/{uid}/expeditions`, `users/{uid}/ships`, `users/{uid}/favorites`.
   Firestore security rules (`firestore.rules`) do not allow users to access each other's data.
   New accounts have no ships: the user adds them on the Ships page. Firestore offline cache is enabled, so saved data can be read offline.
@@ -110,6 +117,6 @@ Data models are described in comments at the top of each service file.
 ## PWA
 
 - `public/manifest.webmanifest` — name, icons, standalone display
-- `public/sw.js` — caches the app shell on install; pages use **network-first** (fallback to cache, then `offline.html`); JS/CSS/images use **cache-first**
+- `public/sw.js` — caches the app shell and `/api/planets.json` on install; pages use **network-first** (fallback to cache, then `offline.html`); the API data (`/api/...`) uses **network-first** with the cache as a fallback, so data is fresh online and available offline; JS/CSS/images use **cache-first**
 - The service worker is registered only in production build
 - Offline indicator: a red bar at the top of the app appears only when the connection is lost

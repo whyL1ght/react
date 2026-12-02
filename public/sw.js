@@ -1,7 +1,7 @@
 const CACHE = 'exoplanets-v1'
 
 // app shell: то, что кэшируем сразу при установке
-const SHELL = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
+const SHELL = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/api/planets.json']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -48,6 +48,22 @@ self.addEventListener('fetch', (event) => {
           const cached = await caches.match(request)
           return cached || caches.match('/offline.html')
         })
+    )
+    return
+  }
+
+  // данные API (/api/...): network-first, чтобы данные были свежими, а без сети берём из кэша
+  if (url.pathname.startsWith('/api/')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone()
+            caches.open(CACHE).then((cache) => cache.put(request, copy))
+          }
+          return response
+        })
+        .catch(() => caches.match(request))
     )
     return
   }

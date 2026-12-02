@@ -12,8 +12,3 @@ export function writeJson(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}
 }
-
-export function wait(min = 250, max = 600) {
-  const ms = min + Math.random() * (max - min);
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}

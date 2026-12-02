@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { AppError } from "../utils/errors";
+import { getCached, invalidatePrefix } from "./cache";
 import { getPlanetById } from "./planetsService";
 import { getShip, shipRef } from "./shipsService";
 import { calculateFuel, simulateMission } from "./simulationService";
@@ -38,7 +39,14 @@ async function loadExpedition(userId, id) {
   return { id: snap.id, ...snap.data() };
 }
 
-export async function getExpeditions(userId, status = "") {
+// the list is cached for a minute; every change below removes it from the cache
+export function getExpeditions(userId, status = "") {
+  return getCached(`expeditions:${userId}:${status}`, () =>
+    fetchExpeditions(userId, status),
+  );
+}
+
+async function fetchExpeditions(userId, status) {
   const q = status
     ? query(expeditionsCol(userId), where("status", "==", status))
     : expeditionsCol(userId);
@@ -66,6 +74,7 @@ export async function createExpedition(userId, data) {
     createdAt: new Date().toISOString(),
   };
   const docRef = await addDoc(expeditionsCol(userId), expedition);
+  invalidatePrefix(`expeditions:${userId}`);
   return { id: docRef.id, ...expedition };
 }
 
@@ -88,12 +97,14 @@ export async function updateExpedition(userId, id, data) {
     notes: data.notes || "",
   };
   await updateDoc(expeditionRef(userId, id), changes);
+  invalidatePrefix(`expeditions:${userId}`);
   return { ...old, ...changes };
 }
 
 export async function deleteExpedition(userId, id) {
   await loadExpedition(userId, id);
   await deleteDoc(expeditionRef(userId, id));
+  invalidatePrefix(`expeditions:${userId}`);
   return true;
 }
 
@@ -137,5 +148,8 @@ export async function launchExpedition(userId, id) {
   });
   await batch.commit();
 
+  // the expedition and the ship were changed
+  invalidatePrefix(`expeditions:${userId}`);
+  invalidatePrefix(`ships:${userId}`);
   return { ...expedition, status, result };
 }

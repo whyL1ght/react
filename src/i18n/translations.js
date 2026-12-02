@@ -104,6 +104,7 @@ export const translations = {
     "v.reliabilityRange": "Reliability must be a whole number from 50 to 99",
 
     // service errors
+    "error.loadFailed": "Could not load data. Please try again.",
     "error.planetNotFound": "Planet with id \"{id}\" was not found",
     "error.shipNotFound": "Ship not found",
     "error.expeditionNotFound": "Expedition not found",
@@ -451,6 +452,7 @@ export const translations = {
     "v.reliabilityRange": "Надёжность — целое число от 50 до 99",
 
     // service errors
+    "error.loadFailed": "Не удалось загрузить данные. Попробуйте ещё раз.",
     "error.planetNotFound": "Планета с id \"{id}\" не найдена",
     "error.shipNotFound": "Корабль не найден",
     "error.expeditionNotFound": "Экспедиция не найдена",
